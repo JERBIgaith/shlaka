@@ -1,5 +1,6 @@
 {
   "description": "Throws a slipper at destructive commands",
+  "modules": ["./button.tsx"],
   "hooks": {
     "PreToolUse": [
       {

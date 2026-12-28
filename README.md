@@ -21,6 +21,8 @@ Then throw one to check that it works:
 /shlaka:throw
 ```
 
+Or press the **🩴 Shlaka!** button above the prompt.
+
 You need Node 18 or newer. There is nothing else to install: no Electron, no npm packages, no network calls.
 
 ## What gets the slipper

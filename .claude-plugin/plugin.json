@@ -1,7 +1,7 @@
 {
   "name": "shlaka",
   "displayName": "Shlaka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A flying slipper that stops your AI agent from doing something stupid.",
   "author": { "name": "JERBIgaith" },
   "license": "MIT",
