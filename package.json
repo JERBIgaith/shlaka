@@ -1,0 +1,12 @@
+{
+  "name": "shlaka",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A flying slipper that stops your AI agent from doing something stupid.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/guard.test.js test/hook.test.js test/throw.test.js",
+    "throw": "node src/cli.js throw"
+  }
+}

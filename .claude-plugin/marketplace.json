@@ -1,0 +1,13 @@
+{
+  "name": "shlaka",
+  "owner": { "name": "JERBIgaith" },
+  "description": "A flying slipper that stops your AI agent from doing something stupid.",
+  "plugins": [
+    {
+      "name": "shlaka",
+      "source": "./",
+      "description": "Throws a slipper across your screen and blocks the command when your agent tries to wipe a folder, force-push or drop a database.",
+      "category": "safety"
+    }
+  ]
+}

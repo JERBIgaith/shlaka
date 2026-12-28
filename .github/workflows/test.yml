@@ -1,0 +1,82 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [18, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node src/cli.js validate
+
+  # Throws a real slipper on each system and keeps screenshots, so you can see that it flew.
+  # They are at the bottom of the run's page, under Artifacts.
+  slipper:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      SHLAKA_FORCE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Throw (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb picom imagemagick python3-gi gir1.2-gtk-3.0 python3-gi-cairo
+          mkdir shots
+          Xvfb :9 -screen 0 1280x720x24 & sleep 2
+          export DISPLAY=:9
+          picom --backend xrender --config /dev/null & sleep 2
+          (for i in $(seq -w 1 20); do import -window root "shots/$i.png"; sleep 0.1; done) &
+          shots=$!
+          node src/cli.js throw slipper
+          wait $shots
+      - name: Throw (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir shots
+          (for i in $(seq -w 1 20); do screencapture -x "shots/$i.png" || true; sleep 0.1; done) &
+          shots=$!
+          node src/cli.js throw slipper
+          wait $shots
+      - name: Throw (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          mkdir shots | Out-Null
+          $throw = Start-Process node -ArgumentList 'src/cli.js', 'throw', 'slipper' -NoNewWindow -PassThru
+          $null = $throw.Handle
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          for ($i = 10; $i -lt 60 -and -not $throw.HasExited; $i++) {
+            $shot = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+            try { [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $shot.Size); $shot.Save("$PWD\shots\$i.png") } catch { Write-Host $_ }
+            Start-Sleep -Milliseconds 80
+          }
+          $throw.WaitForExit()
+          exit $throw.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slipper-on-${{ runner.os }}
+          path: shots
+          if-no-files-found: ignore
